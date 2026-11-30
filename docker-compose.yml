@@ -1,0 +1,17 @@
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: vpm-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: voice_production_manager
+      POSTGRES_USER: vpm_user
+      POSTGRES_PASSWORD: vpm_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - vpm_data:/var/lib/postgresql/data
+
+volumes:
+  vpm_data:
