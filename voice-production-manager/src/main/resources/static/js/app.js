@@ -269,17 +269,78 @@ function displayValue(key, field, value, row) {
   if (field === "text" || field === "description" || field === "notes") return escapeHtml(value || "—").slice(0,90) + (String(value || "").length > 90 ? "…" : "");
   return escapeHtml(value ?? "—");
 }
-function renderTable(key,rows,compact=false) {
+
+function renderTable(key, rows, compact = false) {
   const config = resources[key];
-  if (!rows.length) return `<div class="empty-state">Пока нет записей. ${config.roles.includes(currentUser.role) ? "Нажмите «Добавить», чтобы создать первую." : ""}</div>`;
-  const cols = compact ? config.columns.slice(0,Math.min(4,config.columns.length)) : config.columns;
+
+  if (!rows.length) {
+    return `<div class="empty-state">
+      Пока нет записей.
+      ${config.roles.includes(currentUser.role)
+        ? "Нажмите «Добавить», чтобы создать первую."
+        : ""}
+    </div>`;
+  }
+
+  // ID всегда отображается первым столбцом.
+  const columns = [
+    ["id", "ID"],
+    ...config.columns.filter(([field]) => field !== "id")
+  ];
+
+  const cols = compact
+    ? columns.slice(0, 5)
+    : columns;
+
   const canEdit = config.roles.includes(currentUser.role);
-  return `<table><thead><tr>${cols.map(c=>`<th>${escapeHtml(c[1])}</th>`).join("")}${canEdit ? "<th>Действия</th>" : ""}</tr></thead><tbody>${rows.map(row=>{
-    const cells = cols.map(([field,label],i)=>`<td class="${i===0?"cell-primary":""}">${displayValue(key,field,row[field],row)}</td>`).join("");
-    const actions = canEdit ? `<td><div class="table-actions"><button class="action-btn" data-edit="${escapeHtml(row.id)}">Изменить</button>${key==="users" ? `<button class="action-btn" data-toggle="${escapeHtml(row.id)}" data-active="${row.active ? "true":"false"}">${row.active ? "Отключить":"Включить"}</button>` : `<button class="action-btn" data-delete="${escapeHtml(row.id)}">Удалить</button>`}</div></td>` : "";
-    return `<tr>${cells}${actions}</tr>`;
-  }).join("")}</tbody></table>`;
+
+  return `
+    <table>
+      <thead>
+        <tr>
+          ${cols.map(([field, label]) =>
+            `<th>${escapeHtml(label)}</th>`
+          ).join("")}
+          ${canEdit ? "<th>Действия</th>" : ""}
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map(row => {
+          const cells = cols.map(([field], i) => `
+            <td class="${i === 0 ? "cell-primary" : ""}">
+              ${displayValue(key, field, row[field], row)}
+            </td>
+          `).join("");
+
+          const actions = canEdit
+            ? `<td>
+                <div class="table-actions">
+                  <button class="action-btn"
+                    data-edit="${escapeHtml(row.id)}">
+                    Изменить
+                  </button>
+                  ${key === "users"
+                    ? `<button class="action-btn"
+                        data-toggle="${escapeHtml(row.id)}"
+                        data-active="${row.active ? "true" : "false"}">
+                        ${row.active ? "Отключить" : "Включить"}
+                      </button>`
+                    : `<button class="action-btn"
+                        data-delete="${escapeHtml(row.id)}">
+                        Удалить
+                      </button>`
+                  }
+                </div>
+              </td>`
+            : "";
+
+          return `<tr>${cells}${actions}</tr>`;
+        }).join("")}
+      </tbody>
+    </table>
+  `;
 }
+
 
 function openEditor(key,record=null) {
   const config = resources[key];
