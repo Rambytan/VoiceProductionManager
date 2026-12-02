@@ -67,6 +67,9 @@ public class RecordingService {
         recording.setTakeNumber(request.getTakeNumber());
         recording.setDurationSeconds(request.getDurationSeconds());
         recording.setNotes(request.getNotes());
+        if (request.getStatus() != null) {
+            recording.setStatus(request.getStatus());
+        }
         recording.setStatus(RecordingStatus.RECORDED);
         recording.setRecordedAt(LocalDateTime.now());
 
@@ -75,6 +78,7 @@ public class RecordingService {
 
         return convertToResponse(recordingRepository.save(recording));
     }
+
 
     @Transactional
     public RecordingResponse updateRecording(
@@ -97,8 +101,13 @@ public class RecordingService {
         recording.setDurationSeconds(request.getDurationSeconds());
         recording.setNotes(request.getNotes());
 
+        if (request.getStatus() != null) {
+            recording.setStatus(request.getStatus());
+        }
+
         return convertToResponse(recordingRepository.save(recording));
     }
+
 
     @Transactional
     public RecordingResponse reviewRecording(

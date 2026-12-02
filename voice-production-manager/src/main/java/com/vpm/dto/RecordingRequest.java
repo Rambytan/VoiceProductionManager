@@ -1,6 +1,7 @@
 
 package com.vpm.dto;
 
+import com.vpm.entity.RecordingStatus;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -22,6 +23,8 @@ public class RecordingRequest {
 
     @Size(max = 2000, message = "Примечание слишком длинное")
     private String notes;
+
+    private RecordingStatus status;
 
     public Long getTaskId() {
         return taskId;
@@ -61,5 +64,13 @@ public class RecordingRequest {
 
     public void setNotes(String notes) {
         this.notes = notes;
+    }
+
+    public RecordingStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(RecordingStatus status) {
+        this.status = status;
     }
 }
